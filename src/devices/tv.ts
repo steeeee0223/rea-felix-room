@@ -13,6 +13,7 @@ import {
   showError,
   studio,
 } from "./studio";
+import { createTvStory } from "./tv-story";
 import { createVhs } from "./vhs";
 
 const channelBase =
@@ -92,8 +93,10 @@ function teletext(ctx: CanvasRenderingContext2D, page: number) {
 }
 
 async function start() {
-  const [{ renderer, model, bind, reset, scene, setFrame }, { createVCRDoor }] =
-    await Promise.all([studio("tv"), loadVcr()]);
+  const [
+    { renderer, model, bind: bindDevice, reset, scene, setFrame },
+    { createVCRDoor },
+  ] = await Promise.all([studio("tv"), loadVcr()]);
   const mesh = (name: string) => meshPart(model, name);
   const signal = makeCanvas(1024, 768);
   const ctx = context2d(signal);
@@ -101,6 +104,9 @@ async function start() {
   const screen = mesh("screen");
   screen.position.z += 0.005;
   screen.material = screenMaterial(vhs.texture, 1.6);
+  const viewer = element("#tv-viewer", HTMLElement);
+  const studyButtons =
+    document.querySelectorAll<HTMLButtonElement>("[data-study-tape]");
   const status = element("#playback-status", HTMLElement);
   const choice = element("#tape-choice", HTMLSelectElement);
   const tvPower = element("#tv-power", HTMLButtonElement);
@@ -170,6 +176,15 @@ async function start() {
   const toggles = [false, false, false];
   const knobs = [volume, tracking, chroma];
   const knobRotations = knobs.map((_, i) => mesh(`knob_${i}`).rotation.clone());
+  const story = createTvStory(signal, vhs, screen, scene, reset, () => {
+    previous = "";
+    sync();
+  });
+  const bind: typeof bindDevice = (object, label, act) =>
+    bindDevice(object, label, (hit) => {
+      story.exit();
+      act(hit);
+    });
   const ownLamp = (name: string) => {
     const led = mesh(name);
     led.material = led.material.clone();
@@ -213,6 +228,9 @@ async function start() {
     ejectButton.disabled = !loaded || Boolean(motion);
     playButton.disabled = Boolean(motion && !loaded);
     choice.disabled = playButton.disabled;
+    studyButtons.forEach((button) => {
+      button.disabled = playButton.disabled;
+    });
     const text = failure
       ? "Signal unavailable · press Play to retry"
       : !on
@@ -251,6 +269,7 @@ async function start() {
   }
   function active() {
     return (
+      !story.active &&
       on &&
       deckOn &&
       loaded &&
@@ -449,12 +468,21 @@ async function start() {
   deckPower.onclick = toggleDeck;
   sound.onclick = toggleSound;
   ejectButton.onclick = eject;
-  choice.onchange = () => {
-    const id = choice.value;
+  function selectTape(id: string) {
     if (!isProgramId(id)) return;
     input = id === "intro" ? 0 : 1;
     play(id);
-  };
+  }
+  choice.onchange = () => selectTape(choice.value);
+  studyButtons.forEach((button) => {
+    button.onclick = () => {
+      story.exit();
+      if (!on) togglePower();
+      selectTape(button.dataset.studyTape ?? "");
+      viewer.focus({ preventScroll: true });
+      viewer.scrollIntoView({ block: "start" });
+    };
+  });
   element("#screen-view", HTMLButtonElement).onclick = () => reset(true);
   bind(mesh("btn_power"), "TV power", togglePower);
   bind(mesh("vcr_power"), "VCR power", toggleDeck);
@@ -515,12 +543,14 @@ async function start() {
         /^(SELECT|INPUT|BUTTON)$/.test(event.target.tagName))
     )
       return;
-    if (/^[1-6]$/.test(event.key)) selectMode(Number(event.key) - 1);
+    if (!story.active && /^[1-6]$/.test(event.key))
+      selectMode(Number(event.key) - 1);
   });
 
   let previous = "";
   setFrame((time, dt) => {
     stepTape(time, dt);
+    if (story.draw(time)) return;
     const mode = `${on}/${deckOn}/${loaded}/${playing}/${loading}/${input}/${page}/${toggles.join(",")}/${tracking.value}/${chroma.value}`;
     const dirty = mode !== previous;
     previous = mode;
@@ -557,6 +587,7 @@ async function start() {
   });
   sync();
   ready();
+  story.connect();
 }
 
 start().catch((error: unknown) => {

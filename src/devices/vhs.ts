@@ -27,12 +27,15 @@ export function createVhs(
     bo: { value: 0 },
     fit: { value: new THREE.Vector2(1.07, 1.1) },
     R: { value: new THREE.Vector2(SRC_W, SRC_H) },
+    // Independent scanline, horizontal tracking, and analog color/noise layers.
+    layers: { value: new THREE.Vector3(1, 1, 1) },
+    scanScale: { value: 1 },
   };
   const vhsMat = new THREE.ShaderMaterial({
     uniforms,
     vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     fragmentShader: `precision highp float;
-  uniform sampler2D T;uniform float t,g,trk,sat,openX,openY,dotR,us,hv,bo;uniform vec2 R,fit;varying vec2 v;
+  uniform sampler2D T;uniform float t,g,trk,sat,openX,openY,dotR,us,hv,bo;uniform vec2 R,fit;uniform vec3 layers;uniform float scanScale;varying vec2 v;
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   float n1(float x){float i=floor(x),f=fract(x);return mix(h(vec2(i,1.)),h(vec2(i+1.,1.)),smoothstep(0.,1.,f));}
   vec3 tex(vec2 u){return texture2D(T,clamp(u,.001,.999)).rgb;}
@@ -66,26 +69,26 @@ export function createVhs(
     float amt=.0012+band*.012+g*.045+trk*.002;
     float jit=(n1(floor(uv.y*240.)*.9+t*33.)-.5)*amt;
     jit+=(1.-smoothstep(0.,.04,uv.y))*(.018+n1(t*25.)*.02);
-    uv.x+=jit+sin(uv.y*7.+t*1.1)*.0007*(1.+trk*3.);
-    uv.y+=g*(n1(t*50.)-.5)*.06;
-    float ca=.0022+g*.014+band*.004;
+    uv.x+=(jit+sin(uv.y*7.+t*1.1)*.0007*(1.+trk*3.))*layers.y;
+    uv.y+=g*(n1(t*50.)-.5)*.06*layers.y;
+    float ca=(.0022+g*.014+band*.004)*layers.z;
     vec3 c=vec3(tex(uv+vec2(ca,0.)).r,tex(uv).g,tex(uv-vec2(ca*1.4,0.)).b);
     vec3 sm=(tex(uv+vec2(.004,0.))+tex(uv+vec2(.009,0.)))*.5;
-    c=mix(c,max(c,sm*.85),.3);
+    c=mix(c,max(c,sm*.85),.3*layers.z);
     float L=dot(c,vec3(.299,.587,.114)); c=mix(vec3(L),c,sat);
     float gr=h(uv*R+fract(t*9.)*91.);
-    c+=(gr-.5)*(.05+band*.35+g*.4);
-    c=mix(c,vec3(gr*.9),smoothstep(.55,1.,g)*.9);
-    c+=step(.982,h(vec2(floor(base.y*320.),floor(t*24.))))*min(band,1.)*.6;
+    c+=(gr-.5)*(.05+band*.35+g*.4)*layers.z;
+    c=mix(c,vec3(gr*.9),smoothstep(.55,1.,g)*.9*layers.z);
+    c+=step(.982,h(vec2(floor(base.y*320.),floor(t*24.))))*min(band,1.)*.6*layers.z;
     if(hv>.5){   // the blanking crosses the middle, around a brightened picture
       vec3 b=q.x>1.?hblank((q.x-1.)/HB):vec3(BL);
       if(q.y>1.) b=vblank(floor((1.+VB-q.y)/VB*21.),fract((q.x-1.-HB*.1)/(1.+HB)+1.),b,floor(t*30.));
       c=mix(c*(1.-BL)+BL,b+(gr-.5)*.05,1.-inside); inside=ras;
     }
     if(bo>.5) c=vec3(c.b+(gr-.5)*.07);   // BLUE ONLY: the blue signal alone, in black and white, where tape noise shows most
-    c*=.86+.14*sin(base.y*R.y*1.5708);
-    c*=.9+.1*sin(base.x*R.x*2.0944);
-    vec2 e=base-.5; c*=1.-dot(e,e)*.9;
+    c*=mix(1.,.86+.14*sin(base.y*R.y*1.5708*scanScale),layers.x);
+    c*=mix(1.,.9+.1*sin(base.x*R.x*2.0944),layers.z);
+    vec2 e=base-.5; c*=1.-dot(e,e)*.9*layers.z;
     c*=inside*(1.+(1.-openY)*2.5+(1.-openX)*1.5);
     float dt=(1.-smoothstep(dotR*.3,dotR,length((base-.5)*vec2(1.33,1.))));
     c+=vec3(dt)*step(.0001,dotR)*1.4;
@@ -99,8 +102,8 @@ export function createVhs(
   return {
     texture: target.texture,
     uniforms,
-    draw() {
-      srcTex.needsUpdate = true;
+    draw(updateSignal = true) {
+      if (updateSignal) srcTex.needsUpdate = true;
       renderer.setRenderTarget(target);
       renderer.render(vhsScene, vhsCam);
       renderer.setRenderTarget(null);

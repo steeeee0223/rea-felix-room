@@ -8,6 +8,7 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/devices/device.css" />
+    <link rel="stylesheet" href="/tv/study.css" />
     <script type="module" src="/devices/tv.ts"></script>
   </head>
   <body>
@@ -25,9 +26,18 @@
         <div class="heading device-heading">
           <h1>CRT television</h1>
           <p>The Tapetron monitor, VCR and cassette from the recovered room.</p>
+          <nav class="tv-jump-links" aria-label="TV study" lang="zh-Hant">
+            <a href="#crt-story" id="story-link">探索 CRT 訊號故事 ↓</a>
+            <a href="#tape-study">查看 TV 播放解析 ↓</a>
+          </nav>
         </div>
-        <div class="layout device-layout">
-          <section class="viewer" aria-label="Interactive 3D model">
+        <div id="crt-story" class="layout device-layout">
+          <section
+            id="tv-viewer"
+            class="viewer"
+            aria-label="Interactive 3D model"
+            tabindex="-1"
+          >
             <div id="device-stage" class="stage device-stage">
               <p id="device-status" class="device-status" role="status">
                 Loading model…
@@ -47,13 +57,20 @@
             <div class="viewer-bar">
               <div class="hint">Drag to rotate · Scroll or pinch to zoom</div>
               <div class="viewer-actions">
+                <button id="story-closeup" type="button" lang="zh-Hant" hidden>
+                  螢幕特寫
+                </button>
                 <button id="reset-view" type="button" disabled>
                   Reset view
                 </button>
               </div>
             </div>
           </section>
-          <aside class="inventory device-panel" aria-labelledby="control-title">
+          <aside
+            id="tv-controls"
+            class="inventory device-panel"
+            aria-labelledby="control-title"
+          >
             <h2 id="control-title">Controls</h2>
             <p>Click the buttons on the TV and VCR, or use these controls.</p>
             <fieldset class="device-controls" id="device-controls" disabled>
@@ -142,7 +159,289 @@
               </p>
             </fieldset>
           </aside>
+          <section
+            id="tv-story-panel"
+            class="crt-story"
+            lang="zh-Hant"
+            aria-labelledby="crt-story-title"
+            hidden
+          >
+            <h2 id="crt-story-title">一張測試圖，怎麼變成 VHS？</h2>
+            <p>
+              訊號送進同一台 3D 電視。逐層打開效果，看看螢幕和周圍的光怎麼變。
+            </p>
+
+            <div class="crt-story-steps" role="group" aria-label="訊號故事章節">
+              <button
+                type="button"
+                aria-pressed="true"
+                aria-controls="crt-story-note"
+              >
+                原始訊號
+              </button>
+              <button
+                type="button"
+                aria-pressed="false"
+                aria-controls="crt-story-note"
+              >
+                發光
+              </button>
+              <button
+                type="button"
+                aria-pressed="false"
+                aria-controls="crt-story-note"
+              >
+                掃描線
+              </button>
+              <button
+                type="button"
+                aria-pressed="false"
+                aria-controls="crt-story-note"
+              >
+                橫向抖動
+              </button>
+              <button
+                type="button"
+                aria-pressed="false"
+                aria-controls="crt-story-note"
+              >
+                完整 VHS
+              </button>
+            </div>
+
+            <div id="crt-story-note" class="crt-story-note" aria-live="polite">
+              <article>
+                <h3>訊號剛進電視</h3>
+                <p>
+                  這是一張固定的 4:3
+                  測試圖。直線和色條是接下來的參照點，圖案本身會一直保持靜止。
+                </p>
+              </article>
+              <article hidden>
+                <h3>螢幕亮起，機殼也接到光</h3>
+                <p>
+                  畫面的亮部變亮，螢幕周圍也接到冷色光。點「看完整機身」可以對照
+                  VCR 上緣的反光。
+                </p>
+              </article>
+              <article hidden>
+                <h3>亮暗相間的橫紋</h3>
+                <p>
+                  Shader
+                  週期性地壓暗每一排像素。白色刻度和大塊色條最容易看出間隔，點「螢幕特寫」可以看得更清楚。
+                </p>
+              </article>
+              <article hidden>
+                <h3>直線開始左右錯位</h3>
+                <p>
+                  每條掃描線從稍微不同的水平位置取樣。盯著中間的白色直線，就能看見局部畫面被拉向兩側。
+                </p>
+              </article>
+              <article hidden>
+                <h3>類比訊號的最後一層</h3>
+                <p>
+                  紅、綠、藍在不同位置取樣，色條交界開始溢色。再加入顆粒和少量柔化，就接近播放錄影帶時的畫面。
+                </p>
+              </article>
+            </div>
+
+            <div class="crt-story-actions">
+              <button id="story-next" class="story-primary" type="button">
+                下一層
+              </button>
+              <button
+                id="story-compare"
+                type="button"
+                aria-pressed="false"
+                disabled
+              >
+                對照原始
+              </button>
+              <button id="story-exit" type="button">返回錄放影機</button>
+            </div>
+          </section>
         </div>
+        <section
+          id="tape-study"
+          class="tape-study"
+          lang="zh-Hant"
+          aria-labelledby="tape-study-title"
+        >
+          <h2 id="tape-study-title">Felix Room 的 VHS 播放解析</h2>
+          <p class="tape-study-intro">
+            有些錄影帶播的是剪好的影片，有些是瀏覽器即時畫出的動畫。 換帶時，TV
+            沿用同一套掃描線、色偏和雜訊，讓兩種節目看起來都像從 VCR 播出。
+          </p>
+
+          <ul class="tape-study-signal" aria-label="TV 訊號處理順序">
+            <li>影片影格或即時動畫</li>
+            <li>4:3 Canvas</li>
+            <li>VHS / CRT shader</li>
+            <li>3D 螢幕發光材質</li>
+          </ul>
+
+          <div class="tape-study-groups">
+            <section aria-labelledby="study-video-title">
+              <h3 id="study-video-title">預製影片</h3>
+              <article>
+                <h4 lang="en">At the Edge of the Internet</h4>
+                <p class="tape-study-meta">
+                  Welcome · 640 × 480 · H.264 · 約 116 秒
+                </p>
+                <p>
+                  雪地、企鵝和冰原上的電腦桌是在 Blender 做完後輸出的。 MP4
+                  只有影像軌，節目另外畫上片名、黃色字幕和顆粒，旁白跟著影片時間走。
+                </p>
+                <div class="tape-study-actions">
+                  <button
+                    type="button"
+                    data-study-tape="intro"
+                    aria-label="在 TV 播放 Welcome"
+                    disabled
+                  >
+                    在 TV 播放
+                  </button>
+                  <a
+                    href="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/intro.js"
+                    aria-label="查看 Welcome 播放模組"
+                    >播放模組</a
+                  >
+                </div>
+              </article>
+              <article>
+                <h4 lang="en">Keep Thinking</h4>
+                <p class="tape-study-meta">
+                  Anthropic · 640 × 480 · H.264 · 25 fps · 90 秒
+                </p>
+                <p>
+                  原始廣告是 16:9，TV 版裁取中央的 4:3。
+                  瀏覽器在隱藏的影片元素中解碼，將影格畫進
+                  Canvas，並另外播放原廣告的音軌。
+                </p>
+                <div class="tape-study-actions">
+                  <button
+                    type="button"
+                    data-study-tape="anthropic/keep-thinking"
+                    aria-label="在 TV 播放 Anthropic"
+                    disabled
+                  >
+                    在 TV 播放
+                  </button>
+                  <a
+                    href="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/anthropic/keep-thinking.js"
+                    aria-label="查看 Anthropic 播放模組"
+                    >播放模組</a
+                  >
+                </div>
+              </article>
+            </section>
+
+            <section aria-labelledby="study-canvas-title">
+              <h3 id="study-canvas-title">即時 Canvas 動畫</h3>
+              <article>
+                <h4 lang="en">The Blank Page</h4>
+                <p class="tape-study-meta">Notion · 手繪介面動畫</p>
+                <p>
+                  米色紙面、墨線、視窗和文字都由程式繪製。
+                  線條的微小偏移每秒更新 8
+                  次，模擬手繪動畫中線條輕微跳動的效果。
+                </p>
+                <div class="tape-study-actions">
+                  <button
+                    type="button"
+                    data-study-tape="notion"
+                    aria-label="在 TV 播放 Notion"
+                    disabled
+                  >
+                    在 TV 播放
+                  </button>
+                  <a
+                    href="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/notion.js"
+                    aria-label="查看 Notion 播放模組"
+                    >播放模組</a
+                  >
+                </div>
+              </article>
+              <article>
+                <h4 lang="en">The Payment Intent-o-Matic</h4>
+                <p class="tape-study-meta">Stripe · 32 秒循環</p>
+                <p>
+                  星形轉場、立體大字和商品示範由 Canvas 即時合成。
+                  節目用時間軸切換段落，模仿 90 年代深夜購物台廣告。
+                </p>
+                <div class="tape-study-actions">
+                  <button
+                    type="button"
+                    data-study-tape="stripe"
+                    aria-label="在 TV 播放 Stripe"
+                    disabled
+                  >
+                    在 TV 播放
+                  </button>
+                  <a
+                    href="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/stripe.js"
+                    aria-label="查看 Stripe 播放模組"
+                    >播放模組</a
+                  >
+                </div>
+              </article>
+            </section>
+          </div>
+
+          <section
+            class="tape-study-workflow"
+            aria-labelledby="study-workflow-title"
+          >
+            <h3 id="study-workflow-title">做自己的第一卷</h3>
+            <ol>
+              <li>
+                <strong>先拍三個鏡頭。</strong>
+                以 24
+                秒的《末班列車》為例，先用月台遠景交代地點，再切車門特寫，最後留幾秒空景和環境聲。
+              </li>
+              <li>
+                <strong>以 4:3 構圖。</strong>
+                用 Blender 或剪輯軟體輸出 640 × 480、24 fps 的 H.264 MP4。
+                標題和字幕離邊緣約 10%，讓 TV 套上掃描線後仍然容易閱讀。
+              </li>
+              <li>
+                <strong>接上節目模組。</strong>
+                讓 <code>mount()</code> 建立影片元素， <code>frame()</code> 用
+                <code>ctx.drawImage()</code> 將影格送入 TV，
+                <code>input()</code> 接收播放指令，<code>stop()</code>
+                釋放影片。 旁白、字幕和章節跳轉可共用
+                <code>video.currentTime</code>。
+              </li>
+            </ol>
+            <p>
+              如果想做 Notion 那種畫風，可以把畫面寫成 Canvas 動畫。 用
+              <code>Math.floor(seconds * 8)</code>
+              當作筆畫偏移的種子，讓線條每八分之一秒才改變一次。
+            </p>
+          </section>
+
+          <details class="tape-study-evidence">
+            <summary>驗證範圍與來源</summary>
+            <p>
+              以這個 demo 載入的版本為準。四個節目模組經 REA 靜態分析，
+              並交叉核對房間的渲染程式、兩支 MP4 的容器資料及抽樣畫格。
+              在完整房間裡，TV 還會用目前畫面的平均色替室內的螢幕倒光上色。
+            </p>
+            <ul>
+              <li>
+                <a href="https://felixrieseberg.com/made-by-mechanical-means/"
+                  >Felix 的製作筆記</a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/drawImage"
+                  >MDN 的 Canvas 影片繪製參考</a
+                >
+              </li>
+            </ul>
+          </details>
+        </section>
         <footer class="credits">
           <p>Models and software by Felix Rieseberg and collaborators.</p>
           <a href="../devices/tv.glb" download>Download model (.glb)</a>

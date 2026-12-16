@@ -1,0 +1,252 @@
+.tv-jump-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 18px;
+}
+
+.tv-jump-links a {
+  margin-top: 10px;
+  color: var(--accent);
+  font-size: 14px;
+  text-underline-offset: 4px;
+}
+
+#tv-viewer,
+#crt-story,
+.tape-study {
+  scroll-margin-top: 20px;
+}
+
+.tape-study {
+  margin-top: clamp(42px, 6vw, 82px);
+  padding-block: clamp(22px, 3vw, 36px);
+  border-block: 1px solid var(--rule);
+  line-height: 1.7;
+}
+
+.tape-study h2,
+.tape-study h3,
+.tape-study h4,
+.tape-study p {
+  margin: 0;
+}
+
+.tape-study h2 {
+  font-size: clamp(25px, 4vw, 42px);
+  line-height: 1.25;
+}
+
+.tape-study h3 {
+  font-size: 19px;
+}
+
+.tape-study h4 {
+  font-size: clamp(19px, 2.2vw, 25px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.tape-study .tape-study-intro {
+  max-width: 66ch;
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.tape-study-signal {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  padding: 0;
+  margin: 22px 0 30px;
+  list-style: none;
+  border: 1px solid var(--rule);
+  background: var(--rule);
+}
+
+.tape-study-signal li {
+  padding: 12px;
+  background: var(--selected);
+  color: var(--accent);
+  font-size: 14px;
+  text-align: center;
+}
+
+.tape-study-signal li + li::before {
+  content: "→" / "";
+  margin-right: 8px;
+}
+
+.tape-study-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 4vw, 52px);
+}
+
+.tape-study-groups article {
+  margin-top: 10px;
+  padding: 16px 0 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.tape-study-groups article p,
+.tape-study-workflow li + li {
+  margin-top: 7px;
+}
+
+.tape-study-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tape-study-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.tape-study-actions button {
+  padding: 7px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+
+.tape-study-actions button:hover:not(:disabled) {
+  background: #264638;
+}
+
+.tape-study-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tape-study a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.tape-study-workflow,
+.tape-study-evidence {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.tape-study-workflow ol,
+.tape-study-evidence ul {
+  padding-inline-start: 1.5em;
+}
+
+.tape-study-workflow code {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.tape-study-evidence summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.tape-study-evidence p {
+  margin-top: 9px;
+}
+
+@media (max-width: 640px) {
+  .tape-study-groups {
+    grid-template-columns: 1fr;
+  }
+  .tape-study-signal {
+    grid-template-columns: 1fr;
+  }
+  .tape-study-signal li + li::before {
+    content: "↓" / "";
+  }
+}
+
+.crt-story {
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  line-height: 1.6;
+}
+
+.crt-story h2,
+.crt-story h3,
+.crt-story p {
+  margin: 0;
+}
+
+.crt-story h2 {
+  font-size: clamp(20px, 2.25vw, 27px);
+  line-height: 1.3;
+}
+
+.crt-story p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.crt-story-steps,
+.crt-story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.crt-story button {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.crt-story button[aria-pressed="true"],
+.crt-story button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--selected);
+}
+
+.crt-story button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.crt-story .story-primary {
+  background: var(--accent);
+  color: white;
+}
+
+.crt-story .story-primary:hover {
+  background: #264638;
+}
+
+.crt-story-note {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.crt-story-note h3 {
+  font-size: 16px;
+}
+
+#crt-story[data-story-active] .device-stage {
+  max-height: 63vh;
+}
+
+@media (max-width: 810px) {
+  #crt-story[data-story-active] .device-stage {
+    min-height: 205px;
+    max-height: 31vh;
+  }
+}

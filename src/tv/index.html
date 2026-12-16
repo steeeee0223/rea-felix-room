@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/devices/device.css" />
     <link rel="stylesheet" href="/tv/study.css" />
     <script type="module" src="/devices/tv.ts"></script>
+    <script type="module" src="/tv/tape-previews.ts"></script>
   </head>
   <body>
     <div class="shell">
@@ -17,26 +18,43 @@
         <a class="wordmark" href="../"
           ><span class="mark" aria-hidden="true"></span>Room Study</a
         >
-        <nav class="device-nav" aria-label="Devices">
-          <a href="../computer/">Computer</a>
-          <a href="../tv/" aria-current="page">TV &amp; VCR</a>
-        </nav>
       </header>
       <main>
         <div class="heading device-heading">
           <h1>CRT television</h1>
           <p>The Tapetron monitor, VCR and cassette from the recovered room.</p>
-          <nav class="tv-jump-links" aria-label="TV study" lang="zh-Hant">
-            <a href="#crt-story" id="story-link">探索 CRT 訊號故事 ↓</a>
-            <a href="#tape-study">查看 TV 播放解析 ↓</a>
-          </nav>
         </div>
-        <div id="crt-story" class="layout device-layout">
+        <div
+          id="crt-story"
+          class="tv-demo-tabs"
+          role="tablist"
+          aria-label="電視展示"
+          lang="zh-Hant"
+        >
+          <a
+            id="tv-model-tab"
+            href="#tv-viewer"
+            role="tab"
+            aria-selected="true"
+            aria-controls="tv-controls"
+            lang="en"
+            >TV Model Demo</a
+          >
+          <a
+            id="tv-story-tab"
+            href="#crt-story"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tv-story-panel"
+            tabindex="-1"
+            >CRT 訊號故事</a
+          >
+        </div>
+        <div id="tv-layout" class="layout device-layout">
           <section
             id="tv-viewer"
             class="viewer"
             aria-label="Interactive 3D model"
-            tabindex="-1"
           >
             <div id="device-stage" class="stage device-stage">
               <p id="device-status" class="device-status" role="status">
@@ -66,10 +84,11 @@
               </div>
             </div>
           </section>
-          <aside
+          <div
             id="tv-controls"
             class="inventory device-panel"
-            aria-labelledby="control-title"
+            role="tabpanel"
+            aria-labelledby="tv-model-tab"
           >
             <h2 id="control-title">Controls</h2>
             <p>Click the buttons on the TV and VCR, or use these controls.</p>
@@ -158,12 +177,13 @@
                 Press Play
               </p>
             </fieldset>
-          </aside>
-          <section
+          </div>
+          <div
             id="tv-story-panel"
             class="crt-story"
             lang="zh-Hant"
-            aria-labelledby="crt-story-title"
+            role="tabpanel"
+            aria-labelledby="tv-story-tab"
             hidden
           >
             <h2 id="crt-story-title">一張測試圖，怎麼變成 VHS？</h2>
@@ -257,9 +277,8 @@
               >
                 對照原始
               </button>
-              <button id="story-exit" type="button">返回錄放影機</button>
             </div>
-          </section>
+          </div>
         </div>
         <section
           id="tape-study"
@@ -273,35 +292,43 @@
             沿用同一套掃描線、色偏和雜訊，讓兩種節目看起來都像從 VCR 播出。
           </p>
 
-          <ul class="tape-study-signal" aria-label="TV 訊號處理順序">
-            <li>影片影格或即時動畫</li>
-            <li>4:3 Canvas</li>
-            <li>VHS / CRT shader</li>
-            <li>3D 螢幕發光材質</li>
-          </ul>
-
           <div class="tape-study-groups">
             <section aria-labelledby="study-video-title">
               <h3 id="study-video-title">預製影片</h3>
               <article>
-                <h4 lang="en">At the Edge of the Internet</h4>
-                <p class="tape-study-meta">
-                  Welcome · 640 × 480 · H.264 · 約 116 秒
-                </p>
-                <p>
-                  雪地、企鵝和冰原上的電腦桌是在 Blender 做完後輸出的。 MP4
-                  只有影像軌，節目另外畫上片名、黃色字幕和顆粒，旁白跟著影片時間走。
-                </p>
-                <div class="tape-study-actions">
-                  <button
-                    type="button"
-                    data-study-tape="intro"
-                    aria-label="在 TV 播放 Welcome"
-                    disabled
-                  >
-                    在 TV 播放
-                  </button>
+                <video
+                  class="tape-preview"
+                  aria-label="Welcome 原始影片"
+                  controls
+                  playsinline
+                  preload="none"
+                  width="640"
+                  height="480"
+                >
+                  <source
+                    src="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/intro/penguin.mp4"
+                    type="video/mp4"
+                  />
+                  <source
+                    src="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/intro/penguin.webm"
+                    type="video/webm"
+                  />
                   <a
+                    href="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/intro/penguin.mp4"
+                    >開啟原始影片</a
+                  >
+                </video>
+                <div class="tape-study-copy">
+                  <h4 lang="en">At the Edge of the Internet</h4>
+                  <p class="tape-study-meta">
+                    Welcome · 640 × 480 · H.264 · 約 116 秒
+                  </p>
+                  <p>
+                    雪地、企鵝和冰原上的電腦桌是在 Blender 做完後輸出的。 MP4
+                    只有影像軌，節目另外畫上片名、黃色字幕和顆粒，旁白跟著影片時間走。
+                  </p>
+                  <a
+                    class="tape-study-source"
                     href="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/intro.js"
                     aria-label="查看 Welcome 播放模組"
                     >播放模組</a
@@ -309,25 +336,40 @@
                 </div>
               </article>
               <article>
-                <h4 lang="en">Keep Thinking</h4>
-                <p class="tape-study-meta">
-                  Anthropic · 640 × 480 · H.264 · 25 fps · 90 秒
-                </p>
-                <p>
-                  原始廣告是 16:9，TV 版裁取中央的 4:3。
-                  瀏覽器在隱藏的影片元素中解碼，將影格畫進
-                  Canvas，並另外播放原廣告的音軌。
-                </p>
-                <div class="tape-study-actions">
-                  <button
-                    type="button"
-                    data-study-tape="anthropic/keep-thinking"
-                    aria-label="在 TV 播放 Anthropic"
-                    disabled
-                  >
-                    在 TV 播放
-                  </button>
+                <video
+                  class="tape-preview"
+                  aria-label="Anthropic 原始影片"
+                  controls
+                  playsinline
+                  preload="none"
+                  width="640"
+                  height="480"
+                >
+                  <source
+                    src="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/anthropic/keep-thinking/film.mp4"
+                    type="video/mp4"
+                  />
+                  <source
+                    src="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/anthropic/keep-thinking/film.webm"
+                    type="video/webm"
+                  />
                   <a
+                    href="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/anthropic/keep-thinking/film.mp4"
+                    >開啟原始影片</a
+                  >
+                </video>
+                <div class="tape-study-copy">
+                  <h4 lang="en">Keep Thinking</h4>
+                  <p class="tape-study-meta">
+                    Anthropic · 640 × 480 · H.264 · 25 fps · 90 秒
+                  </p>
+                  <p>
+                    原始廣告是 16:9，TV 版裁取中央的 4:3。
+                    瀏覽器在隱藏的影片元素中解碼，將影格畫進
+                    Canvas，並另外播放原廣告的音軌。
+                  </p>
+                  <a
+                    class="tape-study-source"
                     href="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/anthropic/keep-thinking.js"
                     aria-label="查看 Anthropic 播放模組"
                     >播放模組</a
@@ -339,23 +381,29 @@
             <section aria-labelledby="study-canvas-title">
               <h3 id="study-canvas-title">即時 Canvas 動畫</h3>
               <article>
-                <h4 lang="en">The Blank Page</h4>
-                <p class="tape-study-meta">Notion · 手繪介面動畫</p>
-                <p>
-                  米色紙面、墨線、視窗和文字都由程式繪製。
-                  線條的微小偏移每秒更新 8
-                  次，模擬手繪動畫中線條輕微跳動的效果。
-                </p>
-                <div class="tape-study-actions">
-                  <button
-                    type="button"
-                    data-study-tape="notion"
-                    aria-label="在 TV 播放 Notion"
-                    disabled
-                  >
-                    在 TV 播放
+                <div class="tape-canvas-player" data-tape-preview="notion">
+                  <canvas
+                    class="tape-preview"
+                    width="640"
+                    height="480"
+                    role="img"
+                    aria-label="Notion 動畫畫面"
+                  ></canvas>
+                  <button type="button" aria-label="播放 Notion 動畫" hidden>
+                    播放
                   </button>
+                  <p role="status" hidden></p>
+                </div>
+                <div class="tape-study-copy">
+                  <h4 lang="en">The Blank Page</h4>
+                  <p class="tape-study-meta">Notion · 手繪介面動畫</p>
+                  <p>
+                    米色紙面、墨線、視窗和文字都由程式繪製。
+                    線條的微小偏移每秒更新 8
+                    次，模擬手繪動畫中線條輕微跳動的效果。
+                  </p>
                   <a
+                    class="tape-study-source"
                     href="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/notion.js"
                     aria-label="查看 Notion 播放模組"
                     >播放模組</a
@@ -363,22 +411,28 @@
                 </div>
               </article>
               <article>
-                <h4 lang="en">The Payment Intent-o-Matic</h4>
-                <p class="tape-study-meta">Stripe · 32 秒循環</p>
-                <p>
-                  星形轉場、立體大字和商品示範由 Canvas 即時合成。
-                  節目用時間軸切換段落，模仿 90 年代深夜購物台廣告。
-                </p>
-                <div class="tape-study-actions">
-                  <button
-                    type="button"
-                    data-study-tape="stripe"
-                    aria-label="在 TV 播放 Stripe"
-                    disabled
-                  >
-                    在 TV 播放
+                <div class="tape-canvas-player" data-tape-preview="stripe">
+                  <canvas
+                    class="tape-preview"
+                    width="640"
+                    height="480"
+                    role="img"
+                    aria-label="Stripe 動畫畫面"
+                  ></canvas>
+                  <button type="button" aria-label="播放 Stripe 動畫" hidden>
+                    播放
                   </button>
+                  <p role="status" hidden></p>
+                </div>
+                <div class="tape-study-copy">
+                  <h4 lang="en">The Payment Intent-o-Matic</h4>
+                  <p class="tape-study-meta">Stripe · 32 秒循環</p>
+                  <p>
+                    星形轉場、立體大字和商品示範由 Canvas 即時合成。
+                    節目用時間軸切換段落，模仿 90 年代深夜購物台廣告。
+                  </p>
                   <a
+                    class="tape-study-source"
                     href="https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/stripe.js"
                     aria-label="查看 Stripe 播放模組"
                     >播放模組</a

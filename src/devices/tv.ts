@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 import { context2d, element } from "../dom";
 import posts from "./posts";
-import { loadVcr, type ChannelModule } from "./runtime";
+import { loadChannel, loadVcr, type ChannelModule } from "./runtime";
 import {
   makeCanvas,
   meshPart,
@@ -16,8 +16,6 @@ import {
 import { createTvStory } from "./tv-story";
 import { createVhs } from "./vhs";
 
-const channelBase =
-  "https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/";
 const programs = {
   intro: "Welcome film",
   "anthropic/keep-thinking": "Anthropic",
@@ -104,9 +102,6 @@ async function start() {
   const screen = mesh("screen");
   screen.position.z += 0.005;
   screen.material = screenMaterial(vhs.texture, 1.6);
-  const viewer = element("#tv-viewer", HTMLElement);
-  const studyButtons =
-    document.querySelectorAll<HTMLButtonElement>("[data-study-tape]");
   const status = element("#playback-status", HTMLElement);
   const choice = element("#tape-choice", HTMLSelectElement);
   const tvPower = element("#tv-power", HTMLButtonElement);
@@ -228,9 +223,6 @@ async function start() {
     ejectButton.disabled = !loaded || Boolean(motion);
     playButton.disabled = Boolean(motion && !loaded);
     choice.disabled = playButton.disabled;
-    studyButtons.forEach((button) => {
-      button.disabled = playButton.disabled;
-    });
     const text = failure
       ? "Signal unavailable · press Play to retry"
       : !on
@@ -289,26 +281,9 @@ async function start() {
     failure = false;
     sync();
     try {
-      const get = async (path: string): Promise<ChannelModule> => {
-        const channel: unknown = await import(
-          /* @vite-ignore */ `${channelBase}${path}.js`
-        );
-        if (
-          !channel ||
-          typeof channel !== "object" ||
-          !("default" in channel) ||
-          !channel.default ||
-          typeof channel.default !== "object" ||
-          !("mount" in channel.default) ||
-          typeof channel.default.mount !== "function"
-        )
-          throw new Error(`Invalid tape module: ${path}`);
-        // Each recovered channel exports the same mount/frame/input/stop contract.
-        return channel as ChannelModule;
-      };
       const channel = noMusic.has(id)
-        ? await get(`${id}.nomusic`).catch(() => get(id))
-        : await get(id);
+        ? await loadChannel(`${id}.nomusic`).catch(() => loadChannel(id))
+        : await loadChannel(id);
       if (ticket !== version) return;
       instance = channel.default.mount({
         canvas: signal,
@@ -468,21 +443,12 @@ async function start() {
   deckPower.onclick = toggleDeck;
   sound.onclick = toggleSound;
   ejectButton.onclick = eject;
-  function selectTape(id: string) {
+  choice.onchange = () => {
+    const id = choice.value;
     if (!isProgramId(id)) return;
     input = id === "intro" ? 0 : 1;
     play(id);
-  }
-  choice.onchange = () => selectTape(choice.value);
-  studyButtons.forEach((button) => {
-    button.onclick = () => {
-      story.exit();
-      if (!on) togglePower();
-      selectTape(button.dataset.studyTape ?? "");
-      viewer.focus({ preventScroll: true });
-      viewer.scrollIntoView({ block: "start" });
-    };
-  });
+  };
   element("#screen-view", HTMLButtonElement).onclick = () => reset(true);
   bind(mesh("btn_power"), "TV power", togglePower);
   bind(mesh("vcr_power"), "VCR power", toggleDeck);

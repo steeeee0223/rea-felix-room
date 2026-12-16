@@ -64,14 +64,15 @@ export function createTvStory(
   reset: (screenOnly?: boolean) => void,
   onToggle: () => void,
 ) {
-  const layout = element("#crt-story", HTMLElement);
+  const layout = element("#tv-layout", HTMLElement);
+  const modelTab = element("#tv-model-tab", HTMLAnchorElement);
+  const storyTab = element("#tv-story-tab", HTMLAnchorElement);
   const panel = element("#tv-story-panel", HTMLElement);
   const controls = element("#tv-controls", HTMLElement);
   const closeup = element("#story-closeup", HTMLButtonElement);
   const resetView = element("#reset-view", HTMLButtonElement);
   const next = element("#story-next", HTMLButtonElement);
   const compare = element("#story-compare", HTMLButtonElement);
-  const leave = element("#story-exit", HTMLButtonElement);
   const steps = Array.from(
     panel.querySelectorAll<HTMLButtonElement>(".crt-story-steps button"),
   );
@@ -122,6 +123,10 @@ export function createTvStory(
     if (active === open) return;
     active = open;
     layout.toggleAttribute("data-story-active", open);
+    modelTab.setAttribute("aria-selected", String(!open));
+    storyTab.setAttribute("aria-selected", String(open));
+    modelTab.tabIndex = open ? -1 : 0;
+    storyTab.tabIndex = open ? 0 : -1;
     panel.hidden = !open;
     controls.hidden = open;
     closeup.hidden = !open;
@@ -155,6 +160,14 @@ export function createTvStory(
     setActive(location.hash === "#crt-story");
   }
 
+  function selectTab(open: boolean) {
+    if (active === open) return;
+    const address = new URL(location.href);
+    address.hash = open ? "crt-story" : "";
+    history.pushState(history.state, "", address);
+    setActive(open);
+  }
+
   return {
     get active() {
       return active;
@@ -171,14 +184,42 @@ export function createTvStory(
         compare.setAttribute("aria-pressed", String(comparing));
       };
       closeup.onclick = () => reset(true);
-      leave.onclick = () => {
-        exit();
-        element("#story-link", HTMLAnchorElement).focus();
-      };
+      for (const tab of [modelTab, storyTab]) {
+        tab.addEventListener("click", (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+            return;
+          event.preventDefault();
+          selectTab(tab === storyTab);
+        });
+        tab.addEventListener("keydown", (event) => {
+          let target: HTMLAnchorElement;
+          switch (event.key) {
+            case "ArrowLeft":
+            case "ArrowRight":
+              target = tab === modelTab ? storyTab : modelTab;
+              break;
+            case "Home":
+              target = modelTab;
+              break;
+            case "End":
+              target = storyTab;
+              break;
+            case " ":
+              target = tab;
+              break;
+            default:
+              return;
+          }
+          event.preventDefault();
+          selectTab(target === storyTab);
+          target.focus();
+        });
+      }
       reducedMotion.addEventListener("change", () => {
         dirty = true;
       });
       window.addEventListener("hashchange", followLocation);
+      window.addEventListener("popstate", followLocation);
       followLocation();
     },
     draw(time: number) {

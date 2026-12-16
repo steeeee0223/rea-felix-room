@@ -230,7 +230,7 @@ h1 {
 }
 .model {
   display: grid;
-  grid-template-columns: 57px 1fr auto;
+  grid-template-columns: 57px minmax(0, 1fr);
   gap: 12px;
   align-items: center;
   min-width: 0;
@@ -272,12 +272,6 @@ a.model {
   color: var(--muted);
   font-size: 12px;
   margin-top: 4px;
-}
-.model b {
-  font-weight: 400;
-  color: var(--accent);
-  font-size: 16px;
-  margin-right: 3px;
 }
 .model-note {
   margin-top: 15px;
@@ -349,9 +343,6 @@ a.model {
   }
   .model small {
     font-size: 11px;
-  }
-  .model b {
-    display: none;
   }
 }
 

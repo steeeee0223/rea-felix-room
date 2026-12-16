@@ -22,6 +22,26 @@ export interface ChannelModule {
   default: { mount(options: ChannelOptions): ChannelInstance };
 }
 
+const channelBase =
+  "https://758445d4.berlin-monitor-scene.pages.dev/84d7573f/channels/";
+
+export async function loadChannel(path: string): Promise<ChannelModule> {
+  const channel: unknown = await import(
+    /* @vite-ignore */ `${channelBase}${path}.js`
+  );
+  if (
+    !channel ||
+    typeof channel !== "object" ||
+    !("default" in channel) ||
+    !channel.default ||
+    typeof channel.default !== "object" ||
+    !("mount" in channel.default) ||
+    typeof channel.default.mount !== "function"
+  )
+    throw new Error(`Invalid tape module: ${path}`);
+  return channel as ChannelModule;
+}
+
 type PcInput =
   | { type: "focus" | "blur" }
   | { type: "click"; u: number; v: number }
